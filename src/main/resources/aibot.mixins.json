@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.aibot.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ConnectionAccessor"],
+  "injectors": { "defaultRequire": 1 }
+}
