@@ -4,8 +4,9 @@ import com.mojang.authlib.GameProfile;
 import dev.aibot.ai.Brain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.DisconnectionDetails;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ClientInformation;
@@ -13,12 +14,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.util.Mth;
-import net.minecraft.util.UUIDUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
+import java.util.Set;
 
 /**
  * Бот = настоящий ServerPlayer без клиента (как fake player в Carpet).
@@ -62,15 +64,14 @@ public class BotPlayer extends ServerPlayer {
         BotPlayer bot = new BotPlayer(server, level, profile);
         bot.brain = new Brain();
 
-        bot.fixStartingPosition = () -> bot.snapTo(pos.x, pos.y, pos.z, yaw, pitch);
-
         server.getPlayerList().placeNewPlayer(
                 new BotConnection(), bot,
                 new CommonListenerCookie(profile, 0, bot.clientInformation(), false));
 
         // если в сохранении была другая позиция - перебиваем (только при ручном спавне/респавне)
         if (forcePos) {
-            bot.snapTo(pos.x, pos.y, pos.z, yaw, pitch);
+            bot.stopRiding();
+            bot.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), yaw, pitch, true);
             bot.connection.resetPosition();
         }
 
@@ -84,7 +85,8 @@ public class BotPlayer extends ServerPlayer {
 
     /** Убрать бота с сервера (его инвентарь/позиция сохранятся как у обычного игрока). */
     public void leave() {
-        server.schedule(new TickTask(server.getTickCount(), () ->
+        MinecraftServer srv = level().getServer();
+        srv.schedule(new TickTask(srv.getTickCount(), () ->
                 connection.onDisconnect(new DisconnectionDetails(Component.literal("AI bot removed")))));
     }
 
@@ -105,7 +107,7 @@ public class BotPlayer extends ServerPlayer {
 
     @Override
     public void tick() {
-        if (server.getTickCount() % 10 == 0) {
+        if (level().getServer().getTickCount() % 10 == 0) {
             connection.resetPosition();
             ((ServerLevel) level()).getChunkSource().move(this);
         }
@@ -172,7 +174,7 @@ public class BotPlayer extends ServerPlayer {
         if (getAttackStrengthScale(0.5F) < 0.9F) return false;
         lookAt(target.getEyePosition());
         attack(target);
-        swing(InteractionHand.MAIN_HAND, true);
+        swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         return true;
     }
 
@@ -220,7 +222,7 @@ public class BotPlayer extends ServerPlayer {
             return;
         }
         lookAt(center);
-        swing(InteractionHand.MAIN_HAND, true);
+        swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 
         mineProgress += state.getDestroyProgress(this, lvl, mineTarget);
         lvl.destroyBlockProgress(getId(), mineTarget, Math.min(9, (int) (mineProgress * 10.0F)));
@@ -244,7 +246,7 @@ public class BotPlayer extends ServerPlayer {
         InteractionResult r = gameMode.useItemOn(this, lvl, getItemInHand(InteractionHand.MAIN_HAND),
                 InteractionHand.MAIN_HAND, hit);
         if (r.consumesAction()) {
-            swing(InteractionHand.MAIN_HAND, true);
+            swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             return true;
         }
         return false;
@@ -261,7 +263,7 @@ public class BotPlayer extends ServerPlayer {
         if (target == null) return false;
         lookAt(target.getEyePosition());
         attack(target);
-        swing(InteractionHand.MAIN_HAND, true);
+        swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         return true;
     }
 }
