@@ -45,7 +45,7 @@ public class FightTask extends Task {
 
         Vec3 tp = target.position();
         bot.lookAt(new Vec3(tp.x, tp.y + target.getBbHeight() * 0.6, tp.z));
-        boolean creeper = target.getType() == EntityType.CREEPER;
+        boolean creeper = target.getType() == net.minecraft.world.entity.EntityTypes.CREEPER;
 
         if (d <= 3.0) {
             bot.attackEntity(target);

@@ -6,6 +6,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -115,7 +116,7 @@ public class Brain {
         return l.getEntitiesOfClass(Mob.class, b.getBoundingBox().inflate(r), m -> {
                     if (!m.isAlive() || m.getType().getCategory() != MobCategory.MONSTER) return false;
                     EntityType<?> t = m.getType();
-                    boolean neutral = t == EntityType.ENDERMAN || t == EntityType.ZOMBIFIED_PIGLIN || t == EntityType.PIGLIN;
+                    boolean neutral = t == EntityTypes.ENDERMAN || t == EntityTypes.ZOMBIFIED_PIGLIN || t == EntityTypes.PIGLIN;
                     return !neutral || m.getTarget() == b;
                 }).stream()
                 .min(Comparator.comparingDouble(b::distanceToSqr)).orElse(null);
@@ -124,8 +125,8 @@ public class Brain {
     private LivingEntity nearestAnimal(BotPlayer b, ServerLevel l, double r) {
         return l.getEntitiesOfClass(LivingEntity.class, b.getBoundingBox().inflate(r), e -> {
                     EntityType<?> t = e.getType();
-                    return e.isAlive() && !e.isBaby() && (t == EntityType.COW || t == EntityType.PIG
-                            || t == EntityType.SHEEP || t == EntityType.CHICKEN);
+                    return e.isAlive() && !e.isBaby() && (t == EntityTypes.COW || t == EntityTypes.PIG
+                            || t == EntityTypes.SHEEP || t == EntityTypes.CHICKEN);
                 }).stream()
                 .min(Comparator.comparingDouble(b::distanceToSqr)).orElse(null);
     }
@@ -221,7 +222,7 @@ public class Brain {
                 }
                 case DIAMOND -> {
                     if (Inv.count(b, i.p()) < i.n()) {
-                        return ore(b, l, "diamond", s -> s.is(BlockTags.DIAMOND_ORES),
+                        return ore(b, l, "diamond", s -> s.is(net.minecraft.world.level.block.Blocks.DIAMOND_ORE) || s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_DIAMOND_ORE),
                                 Inv.of(Items.DIAMOND), i.n(), -54);
                     }
                 }
@@ -247,7 +248,7 @@ public class Brain {
         int raw = FurnaceTask.rawIron(b);
         int pend = FurnaceTask.pending(b);
         if (raw > 0 && FurnaceTask.coal(b) == 0) {
-            return ore(b, l, "coal", s -> s.is(BlockTags.COAL_ORES), Inv.of(Items.COAL), 6, 45);
+            return ore(b, l, "coal", s -> s.is(net.minecraft.world.level.block.Blocks.COAL_ORE) || s.is(net.minecraft.world.level.block.Blocks.DEEPSLATE_COAL_ORE), Inv.of(Items.COAL), 6, 45);
         }
         if (raw > 0 && FurnaceTask.worthwhile(b)) return new FurnaceTask();
         if (ingots + raw + pend >= n) {

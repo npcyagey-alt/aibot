@@ -72,7 +72,25 @@ public final class Scan {
      * или всегда даёт неверный результат, править нужно только здесь.
      */
     public static boolean isNight(ServerLevel l) {
-        long t = l.getDayTime() % 24000L;
+        long t = Math.floorMod(dayTicks(l), 24000L);
         return t >= 13000L && t < 23000L;
+    }
+
+    /** В 26.x время суток живёт в мировых часах (clockManager). Метод читаем через рефлексию, запасной вариант - gameTime. */
+    private static long dayTicks(ServerLevel l) {
+        try {
+            Object cm = l.clockManager();
+            Object clock = l.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+            for (java.lang.reflect.Method m : cm.getClass().getMethods()) {
+                if (m.getName().equals("getTotalTicks") && m.getParameterCount() == 1
+                        && m.getParameterTypes()[0].isInstance(clock)) {
+                    Object r = m.invoke(cm, clock);
+                    if (r instanceof Number n) return n.longValue();
+                }
+            }
+        } catch (Throwable ignored) {
+            // падаем на запасной вариант ниже
+        }
+        return l.getGameTime();
     }
 }

@@ -61,7 +61,7 @@ public final class Inv {
 
     public static void give(BotPlayer b, ItemStack stack) {
         if (!b.getInventory().add(stack) && !stack.isEmpty()) {
-            b.drop(stack, false);
+            b.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
     }
 
