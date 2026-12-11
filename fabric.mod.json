@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "aibot",
+  "version": "${version}",
+  "name": "AI Bot Player",
+  "description": "Бот-игрок: настоящий ServerPlayer без клиента, которым управляет код (позже ИИ).",
+  "authors": [],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.aibot.AiBotMod"]
+  },
+  "mixins": ["aibot.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
